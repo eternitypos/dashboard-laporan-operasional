@@ -5,35 +5,64 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dashboard Laporan Operasional Mingguan — Karantina Sumsel</title>
 <style>
-:root{--hijau:#0B3D2E;--hijau2:#114B38;--kuning:#F7B500;--kuning2:#FFC400;--bg:#f4f6f4;--kartu:#fff;--teks:#17251f;--redup:#5b6b62;--garis:#dde5de;--merah:#c0392b}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--teks)}
-header{background:linear-gradient(135deg,var(--hijau),var(--hijau2));color:#fff;padding:22px 18px 18px}
-header h1{margin:0;font-size:22px;line-height:1.25}header p{margin:6px 0 0;color:#d8e8de;font-size:14px}
-.badge{display:inline-block;background:var(--kuning);color:#231a00;font-weight:700;border-radius:999px;padding:3px 10px;font-size:12px;margin-bottom:10px}
-main{max-width:980px;margin:0 auto;padding:16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
-.kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:14px;padding:16px;margin-bottom:12px}
+:root{
+  --hijau:#0B3D2E; --hijau2:#114B38; --kuning:#F7B500;
+  --bg:#eef2ee; --kartu:#fff; --teks:#17251f; --redup:#3f5046;
+  --garis:#cfdcd2; --merah:#b02a1e; --ok:#0e6b34;
+}
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--teks);line-height:1.5}
+header{background:var(--hijau);color:#fff;padding:24px 20px 20px}
+.header-dalam{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-start;justify-content:space-between}
+header h1{margin:0;font-size:24px;line-height:1.25;letter-spacing:-.01em}
+header p{margin:6px 0 0;color:#dcebe1;font-size:15px}
+.merek{background:var(--kuning);color:#231a00;font-weight:800;border-radius:6px;padding:6px 12px;font-size:14px;white-space:nowrap}
+main{max-width:1180px;margin:0 auto;padding:18px 16px 8px}
+.keterangan{font-size:14px;color:var(--redup);margin:0 2px 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:10px;padding:16px;margin-bottom:12px}
 .kartu h2{margin:0 0 10px;font-size:16px;color:var(--hijau)}
-.angka{font-size:34px;font-weight:800;color:var(--hijau);line-height:1}
-.label{color:var(--redup);font-size:13px;margin-top:6px}
-.bar{height:10px;background:#e7ede8;border-radius:999px;overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--kuning),var(--kuning2))}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 8px;border-bottom:1px solid var(--garis);text-align:left;vertical-align:top}
-th{color:var(--hijau)} .ok{color:#137a3f;font-weight:700}.no{color:var(--merah);font-weight:700}.nihil{color:var(--redup)}
-ul{margin:0;padding-left:18px}li{margin:6px 0;font-size:14px}
-.kecil{font-size:13px;color:var(--redup)} footer{max-width:980px;margin:0 auto;padding:0 16px 24px;color:var(--redup);font-size:13px}
-@media(max-width:560px){header h1{font-size:19px}.angka{font-size:28px}th,td{padding:8px 5px;font-size:13px}}
+.angka{font-size:34px;font-weight:800;color:var(--hijau);line-height:1.1;font-variant-numeric:tabular-nums}
+.label{color:var(--redup);font-size:14px;margin-top:6px}
+.bar{height:12px;background:#e2eae3;border-radius:999px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:var(--kuning)}
+.bar-label{font-size:14px;color:var(--redup);margin-top:6px}
+.tabel-bungkus{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px;min-width:560px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--garis);text-align:left;vertical-align:top}
+th{color:var(--hijau);font-size:14px}
+.ok{color:var(--ok);font-weight:700}.ok::before{content:"✓ "}
+.no{color:var(--merah);font-weight:700}.no::before{content:"✕ "}
+.nihil{color:var(--redup);font-weight:600}
+.kosong{color:var(--redup)}
+ul{margin:0;padding-left:20px}li{margin:6px 0;font-size:15px}
+.kecil{font-size:14px;color:var(--redup)}
+footer{max-width:1180px;margin:0 auto;padding:4px 16px 28px;color:var(--redup);font-size:14px}
+:focus-visible{outline:3px solid var(--kuning);outline-offset:2px}
+@media(max-width:560px){
+  header h1{font-size:20px}.angka{font-size:28px}
+  th,td{padding:8px 6px;font-size:14px}table{min-width:520px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <header>
-<span class="badge">KITO PACAK!</span>
+<div class="header-dalam">
+<div>
 <h1>Dashboard Laporan Operasional Mingguan</h1>
 <p>Karantina Sumatera Selatan (BKHIT Sumsel) · Periode Jumat–Kamis · Terakhir diperbarui Selasa, 29 Desember 2026 pukul 23.00 WIB</p>
+</div>
+<span class="merek">KITO PACAK!</span>
+</div>
 </header>
 <main>
+<p class="keterangan">Cap waktu di halaman ini: data diperbarui 29 Desember 2026 pukul 23.00 WIB; checkpoint WhatsApp terakhir 29 Desember 2026 pukul 16.43 WIB; matriks monitoring dari rekap 29 Desember 2026 pukul 23.00 WIB.</p>
+
 <section class="grid">
 <div class="kartu"><h2>Periode berjalan</h2><div class="angka">25–31 Des</div><div class="label">2026 · Dokumen 010127 · Kompilasi Jumat, 1 Januari 2027 sore</div></div>
-<div class="kartu"><h2>Foto terarsip</h2><div class="angka">47</div><div class="label">Foto 01–47 + 1 video di folder Drive “311226 Foto” · Foto 48–80 antre arsip · Berikutnya nomor 81</div><div class="bar"><i style="width:100%"></i></div></div>
+<div class="kartu"><h2>Foto terarsip</h2><div class="angka">47</div><div class="label">Foto 01–47 + 1 video di folder Drive “311226 Foto” · Foto 48–80 antre arsip · Berikutnya nomor 81</div><div class="bar" role="progressbar" aria-label="Foto terarsip 47 dari 80" aria-valuenow="47" aria-valuemin="0" aria-valuemax="80"><i style="width:58.75%"></i></div><div class="bar-label">47 dari 80 foto terarsip (59%)</div></div>
 <div class="kartu"><h2>Checkpoint WhatsApp</h2><div class="angka">16.43</div><div class="label">29 Des 2026 · Foto terakhir terkonfirmasi nomor 61–80</div></div>
 <div class="kartu"><h2>Periode sebelumnya</h2><div class="angka">72 foto</div><div class="label">18–24 Des 2026 final · Dokumen 251226 · 857 sertifikat</div></div>
 </section>
@@ -41,17 +70,20 @@ ul{margin:0;padding-left:18px}li{margin:6px 0;font-size:14px}
 <section class="kartu">
 <h2>Matriks satpel belum kirim foto</h2>
 <p class="kecil">Rekap Monitoring Laporan Harian 29 Desember 2026 pukul 23.00 WIB · 9 dari 10 input</p>
+<div class="tabel-bungkus">
 <table>
 <tr><th>Lokasi</th><th>KH</th><th>KI</th><th>KT</th></tr>
-<tr><td>SMB II</td><td class="ok">✅ tertutup foto</td><td class="no">❌ ber-isi, foto ada tetapi lokasi belum terverifikasi</td><td class="ok">✅ tertutup foto</td></tr>
-<tr><td>Boom Baru</td><td class="nihil">nihil</td><td class="no">❌ belum input</td><td class="no">❌ ber-isi, foto belum terverifikasi</td></tr>
-<tr><td>TAA</td><td class="no">❌ ber-isi, foto belum terverifikasi</td><td class="no">❌ ber-isi, foto belum terverifikasi</td><td class="no">❌ ber-isi, foto belum terverifikasi</td></tr>
-<tr><td>Silampari</td><td colspan="3" class="nihil">KT nihil</td></tr>
+<tr><td>SMB II</td><td class="ok">tertutup foto</td><td class="no">ber-isi, foto ada tetapi lokasi belum terverifikasi</td><td class="ok">tertutup foto</td></tr>
+<tr><td>Boom Baru</td><td class="nihil">nihil</td><td class="no">belum input</td><td class="no">ber-isi, foto belum terverifikasi</td></tr>
+<tr><td>TAA</td><td class="no">ber-isi, foto belum terverifikasi</td><td class="no">ber-isi, foto belum terverifikasi</td><td class="no">ber-isi, foto belum terverifikasi</td></tr>
+<tr><td>Silampari</td><td class="kosong">—</td><td class="kosong">—</td><td class="nihil">nihil</td></tr>
 </table>
+</div>
 </section>
 
 <section class="kartu">
 <h2>Foto periode 25–31 Desember 2026</h2>
+<div class="tabel-bungkus">
 <table>
 <tr><th>No</th><th>Pengirim / komoditas</th><th>Layanan</th><th>Tanggal</th></tr>
 <tr><td>01–07</td><td>Mas Risa — ayam</td><td>SMB II KH</td><td>25 Des</td></tr>
@@ -73,19 +105,18 @@ ul{margin:0;padding-left:18px}li{margin:6px 0;font-size:14px}
 <tr><td>59–60</td><td>Pak Rizi — durian (antre arsip)</td><td>SMB II KT</td><td>29 Des</td></tr>
 <tr><td>61–80</td><td>Dwi Prasetyo — ikan, belut/cacing dan kepiting (antre arsip)</td><td>KI, lokasi belum terverifikasi</td><td>29 Des</td></tr>
 </table>
+</div>
 </section>
 
-<section class="grid">
-<div class="kartu"><h2>Monitoring hari ini</h2><ul>
+<section class="kartu">
+<h2>Monitoring 29 Desember 2026</h2>
+<ul>
 <li>29 Desember 2026 pukul 23.00 WIB — 9 dari 10 layanan sudah input laporan harian.</li>
 <li>Ber-isi tetapi foto belum terverifikasi: TAA KH, TAA KI, TAA KT, dan Boom Baru KT. SMB II KI sudah ada foto ikan, lokasinya belum terverifikasi.</li>
 <li>Belum input: Boom Baru KI. Nihil: Boom Baru KH dan Silampari KT.</li>
 <li>Foto terarsip sampai nomor 47; foto 48–80 antre arsip, berikutnya nomor 81.</li>
-</ul></div>
-<div class="kartu"><h2>Periode berjalan</h2><ul>
-<li>Periode laporan 25–31 Desember 2026.</li>
-<li>Kompilasi periode ini dijadwalkan Jumat, 1 Januari 2027 sore.</li>
-</ul></div>
+<li>Periode laporan 25–31 Desember 2026; kompilasi dijadwalkan Jumat, 1 Januari 2027 sore.</li>
+</ul>
 </section>
 </main>
 <footer>Dashboard Laporan Operasional Mingguan Karantina Sumatera Selatan.</footer>
