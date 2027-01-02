@@ -4,59 +4,82 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dashboard Laporan Operasional Mingguan — Karantina Sumsel</title>
+<meta name="description" content="Pantau foto dokumentasi dan input laporan harian satuan pelayanan Karantina Sumatera Selatan per periode Jumat–Kamis.">
 <style>
+/* Pola desain dashboard laporan operasional (audit 2 Jan 2027).
+   Sinkron data berikutnya: pertahankan struktur dan kelas ini, ganti isinya saja.
+   - Masthead hijau tua + siluet Ampera (.ampera), periode tanpa kartu di dalam header.
+   - Strip ringkasan tiga kolom (.strip/.metrik); kolom tengah = input layanan x dari 10.
+     Halaman ini publik: hanya data operasional, tanpa catatan proses internal.
+   - Matriks .matriks: sel status wajib punya data-layanan="KH|KI|KT" agar di HP
+     tabel menumpuk per lokasi, bukan geser samping.
+   - Warna hanya lewat token :root; radius panel 6px, label status 4px. */
 :root{
-  --hijau:#0B3D2E; --hijau2:#114B38; --kuning:#F7B500; --kuning-tua:#8a6500;
+  --hijau:#0B3D2E; --hijau2:#114B38; --hijau-muda:#e4efe6;
+  --kuning:#F7B500; --kuning-terang:#FFC400; --kuning-tua:#8a6500;
   --bg:#eef1ec; --panel:#fff; --teks:#17251f; --redup:#3f5046;
-  --garis:#d7e0d8; --merah:#a32418; --merah-bg:#fbeae7;
+  --garis:#d7e0d8; --merah:#a32418; --merah-bg:#fbeae7; --merah-aksen:#e4572e;
   --ok:#0e6b34; --ok-bg:#e4f2e7; --nihil-bg:#edf0ed; --antre-bg:#fdf3d7;
+  --teks-di-hijau:#dcebe1; --di-kuning:#231a00;
 }
 *{box-sizing:border-box}
 html,body{overflow-x:clip}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--teks);line-height:1.5}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lewati{position:absolute;left:12px;top:-60px;z-index:10;background:var(--panel);color:var(--hijau);font-weight:700;padding:12px 16px;min-height:44px;border:2px solid var(--hijau);border-radius:4px}
+.lewati:focus{top:12px}
+:focus-visible{outline:3px solid var(--hijau);outline-offset:2px}
+header :focus-visible{outline-color:var(--kuning-terang)}
 
-/* Header */
-header{background:var(--hijau);color:#fff;border-bottom:6px solid var(--kuning)}
-.header-dalam{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:center;justify-content:space-between;padding:28px 0 24px}
-.instansi{font-size:14px;font-weight:700;color:var(--kuning);margin:0 0 6px}
-header h1{margin:0;font-size:32px;line-height:1.15;letter-spacing:-.02em;max-width:560px}
-header .sub{margin:10px 0 0;color:#dcebe1;font-size:15px}
-.periode-panel{background:var(--hijau2);border:1px solid #2a6a52;border-radius:12px;padding:16px 20px;min-width:280px}
-.periode-panel .merek{display:inline-block;background:var(--kuning);color:#231a00;font-weight:800;border-radius:6px;padding:3px 10px;font-size:13px;margin-bottom:10px}
-.periode-panel .rentang{font-size:28px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
-.periode-panel .rinci{color:#dcebe1;font-size:14px;margin-top:6px}
+/* Masthead: kop dokumen resmi, bukan hero. Siluet Ampera satu-satunya ornamen. */
+header{position:relative;background:var(--hijau);color:#fff;border-bottom:6px solid var(--kuning);overflow:hidden}
+.ampera{position:absolute;right:0;bottom:0;width:min(640px,72vw);height:auto;opacity:.5;pointer-events:none;color:var(--kuning)}
+.header-dalam{position:relative;display:flex;flex-wrap:wrap;gap:20px 40px;align-items:flex-end;justify-content:space-between;padding:30px 0 34px}
+.instansi{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin:0 0 8px;font-size:15px}
+.instansi strong{color:var(--kuning-terang);font-weight:800}
+.instansi span{color:var(--teks-di-hijau);border-left:1px solid var(--hijau2);padding-left:14px}
+header h1{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:34px;font-weight:700;line-height:1.15;letter-spacing:-.01em;max-width:600px}
+header .sub{margin:12px 0 0;color:var(--teks-di-hijau);font-size:15px}
+header .sub strong{color:#fff;font-weight:700}
+.periode{border-left:2px solid var(--kuning);padding:2px 0 2px 20px;min-width:270px}
+.periode .merek{display:inline-block;color:var(--kuning-terang);border:2px solid var(--kuning-terang);border-bottom:4px solid var(--merah-aksen);border-radius:3px;padding:2px 10px;font-size:13px;font-weight:800;letter-spacing:.06em;transform:rotate(-1.5deg);margin-bottom:12px}
+.periode .rentang{font-size:30px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.periode .rinci{color:var(--teks-di-hijau);font-size:14px;margin-top:8px;line-height:1.6}
 
-/* Strip metrik */
-.strip{background:var(--panel);border:1px solid var(--garis);border-radius:12px;margin:20px 0 16px;display:grid;grid-template-columns:1.4fr 1fr 1fr;overflow:hidden}
+/* Strip ringkasan: baris buku catatan, dipisah garis, bukan tiga kartu kembar. */
+.strip{background:var(--panel);border:1px solid var(--garis);border-top:4px solid var(--hijau);border-radius:6px;margin:20px 0 14px;display:grid;grid-template-columns:1.35fr 1fr 1fr;overflow:hidden}
 .metrik{padding:18px 20px;border-left:1px solid var(--garis)}
 .metrik:first-child{border-left:none}
-.metrik .nama{font-size:13px;font-weight:700;color:var(--redup);margin:0 0 6px}
-.metrik .nilai{font-size:36px;font-weight:800;color:var(--hijau);line-height:1;font-variant-numeric:tabular-nums}
-.metrik .nilai small{font-size:18px;font-weight:700;color:var(--redup)}
-.metrik .rinci{font-size:14px;color:var(--redup);margin-top:8px}
-.bar{height:12px;background:#e2eae3;border-radius:999px;overflow:hidden;margin-top:12px}
-.bar i{display:block;height:100%;background:var(--kuning)}
-.bar-label{font-size:14px;font-weight:600;color:var(--hijau);margin-top:6px}
+.metrik .nama{font-size:14px;font-weight:700;color:var(--hijau);margin:0 0 8px}
+.metrik .nama::before{content:"";display:inline-block;width:9px;height:9px;background:var(--kuning);margin-right:8px}
+.metrik .nilai{font-size:34px;font-weight:800;color:var(--hijau);line-height:1.05;font-variant-numeric:tabular-nums}
+.metrik .nilai small{font-size:17px;font-weight:700;color:var(--redup)}
+.metrik .rinci{font-size:14px;color:var(--redup);margin-top:8px;line-height:1.6}
+.slot-berikutnya{display:inline-block;margin-top:12px;border:1.5px dashed var(--redup);border-radius:4px;padding:5px 12px;font-size:14px;font-weight:700;color:var(--hijau);font-variant-numeric:tabular-nums}
 .keterangan{font-size:14px;color:var(--redup);margin:0 2px 18px}
 
-/* Panel dan judul bagian */
-.panel{background:var(--panel);border:1px solid var(--garis);border-radius:12px;padding:20px;margin-bottom:16px}
+/* Panel */
+.panel{background:var(--panel);border:1px solid var(--garis);border-radius:6px;padding:20px;margin-bottom:16px}
 .panel h2{margin:0;font-size:20px;color:var(--hijau);letter-spacing:-.01em}
-.judul-baris{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between;border-bottom:3px solid var(--kuning);padding-bottom:10px;margin-bottom:14px}
+.panel h2::before{content:"";display:inline-block;width:10px;height:10px;background:var(--kuning);margin-right:10px}
+.judul-baris{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--garis);padding-bottom:12px;margin-bottom:8px}
 .judul-baris .sumber{font-size:14px;color:var(--redup)}
 .duo{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:start}
 .duo .panel{margin-bottom:16px}
 
-/* Matriks */
+/* Matriks satpel */
 .tabel-bungkus{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{padding:10px 10px;text-align:left;vertical-align:middle}
-thead th{font-size:13px;color:var(--redup);border-bottom:2px solid var(--garis)}
+caption{text-align:left}
+th,td{padding:10px;text-align:left;vertical-align:middle}
+thead th{font-size:14px;color:var(--hijau);border-bottom:2px solid var(--hijau);vertical-align:bottom}
+thead th small{display:block;font-size:12.5px;font-weight:600;color:var(--redup)}
 tbody tr{border-bottom:1px solid var(--garis)}
 tbody tr:last-child{border-bottom:none}
-td.lokasi{font-weight:800;color:var(--hijau);white-space:nowrap}
-.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;line-height:1.35}
+th.lokasi{font-weight:800;color:var(--hijau);white-space:nowrap}
+th.lokasi small{display:block;font-size:12.5px;font-weight:600;color:var(--redup)}
+.pill{display:inline-block;border-radius:4px;padding:4px 9px;font-size:13.5px;font-weight:700;line-height:1.4}
 .pill.ok{background:var(--ok-bg);color:var(--ok)}
 .pill.no{background:var(--merah-bg);color:var(--merah)}
 .pill.nihil{background:var(--nihil-bg);color:var(--redup)}
@@ -64,9 +87,9 @@ td.lokasi{font-weight:800;color:var(--hijau);white-space:nowrap}
 
 /* Monitoring */
 .cek{list-style:none;margin:0;padding:0}
-.cek li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--garis);font-size:15px}
+.cek li{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--garis);font-size:15px}
 .cek li:last-child{border-bottom:none}
-.cek .tanda{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;margin-top:1px}
+.cek .tanda{flex:none;width:24px;height:24px;border-radius:4px;display:grid;place-items:center;font-size:13px;font-weight:800;margin-top:1px}
 .tanda.ok{background:var(--ok-bg);color:var(--ok)}
 .tanda.no{background:var(--merah-bg);color:var(--merah)}
 .tanda.info{background:var(--antre-bg);color:var(--kuning-tua)}
@@ -75,84 +98,104 @@ td.lokasi{font-weight:800;color:var(--hijau);white-space:nowrap}
 .foto td{vertical-align:top}
 .foto .no-foto{font-weight:800;color:var(--hijau);white-space:nowrap;font-variant-numeric:tabular-nums}
 .foto .layanan{white-space:nowrap;color:var(--redup);font-size:14px}
-.foto tr.tanggal td{background:var(--hijau);color:#fff;font-weight:800;font-size:13px;padding:6px 10px}
+.foto tr.tanggal td{background:var(--hijau-muda);color:var(--hijau);font-weight:800;font-size:14px;padding:7px 10px;box-shadow:inset 4px 0 0 var(--kuning)}
 .foto tr.antre td{background:var(--antre-bg)}
-.chip-antre{display:inline-block;background:var(--kuning);color:#231a00;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:800;margin-left:8px;vertical-align:1px}
+.chip-antre{display:inline-block;background:var(--kuning);color:var(--di-kuning);border-radius:4px;padding:1px 8px;font-size:12px;font-weight:800;margin-left:8px;vertical-align:1px}
 .legenda{font-size:14px;color:var(--redup);margin:12px 0 0}
 
-footer{padding:6px 0 32px;color:var(--redup);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:space-between}
+footer{padding:6px 0 34px;color:var(--redup);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between}
 footer strong{color:var(--hijau)}
-:focus-visible{outline:3px solid var(--kuning);outline-offset:2px}
 
 @media(max-width:900px){
   .duo{grid-template-columns:1fr}
   .strip{grid-template-columns:1fr}
   .metrik{border-left:none;border-top:1px solid var(--garis)}
   .metrik:first-child{border-top:none}
-  header h1{font-size:26px}
-  .periode-panel{min-width:0;width:100%}
+  header h1{font-size:27px}
+  .periode{min-width:0;width:100%}
+  .ampera{opacity:.28}
 }
-@media(max-width:560px){
+@media(max-width:640px){
   .wrap{padding:0 12px}
-  th,td{padding:8px 6px;font-size:14px}
   .panel{padding:14px}
+  .metrik{padding:16px}
   .metrik .nilai{font-size:30px}
+  th,td{padding:8px 6px;font-size:14px}
+  /* Matriks menumpuk per lokasi: nama lokasi jadi kepala kelompok,
+     tiap layanan satu baris berlabel KH/KI/KT dari data-layanan. */
+  .matriks thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .matriks,.matriks tbody,.matriks tr,.matriks th,.matriks td{display:block;width:100%}
+  .matriks tbody tr{padding:8px 0;border-bottom:1px solid var(--garis)}
+  .matriks th.lokasi{padding:4px 0 6px;font-size:16px}
+  .matriks th.lokasi small{display:inline;margin-left:8px}
+  .matriks td{display:flex;align-items:center;gap:10px;padding:4px 0;border:none}
+  .matriks td::before{content:attr(data-layanan);flex:none;width:34px;font-weight:800;color:var(--hijau);font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{body{background:#fff}.strip,.panel{border-color:#bbb}}
 </style>
 </head>
 <body>
+<a class="lewati" href="#isi">Lewati ke isi dashboard</a>
 <header>
+<svg class="ampera" viewBox="0 0 640 110" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="3">
+<path d="M0 92 H640"/>
+<path d="M196 92 V18 M232 92 V18 M196 18 H232 M196 44 H232"/>
+<path d="M408 92 V18 M444 92 V18 M408 18 H444 M408 44 H444"/>
+<path d="M214 18 L40 92 M214 18 L320 92 M426 18 L320 92 M426 18 L600 92" stroke-width="2"/>
+<circle cx="214" cy="31" r="7"/>
+<circle cx="426" cy="31" r="7"/>
+</svg>
 <div class="wrap header-dalam">
 <div>
-<p class="instansi">Karantina Sumatera Selatan · BKHIT Sumsel</p>
+<p class="instansi"><strong>Karantina Sumatera Selatan</strong><span>BKHIT Sumsel</span></p>
 <h1>Dashboard Laporan Operasional Mingguan</h1>
-<p class="sub">Periode Jumat–Kamis · Terakhir diperbarui Jumat, 1 Januari 2027 pukul 23.00 WIB</p>
+<p class="sub">Periode <strong>Jumat–Kamis</strong>, terakhir diperbarui Jumat, 1 Januari 2027 pukul 23.00 WIB</p>
 </div>
-<div class="periode-panel">
+<div class="periode">
 <span class="merek">KITO PACAK!</span>
 <div class="rentang">1–7 Jan 2027</div>
-<div class="rinci">Periode berjalan · Dokumen 080127<br>Kompilasi Jumat, 8 Januari 2027 sore</div>
+<div class="rinci">Periode berjalan, dokumen 080127<br>Kompilasi Jumat, 8 Januari 2027 sore</div>
 </div>
 </div>
 </header>
 
-<main class="wrap">
+<main class="wrap" id="isi">
 <section class="strip" aria-label="Ringkasan periode berjalan">
 <div class="metrik">
 <p class="nama">Foto terarsip</p>
 <div class="nilai">0 <small>foto</small></div>
-<div class="bar" role="progressbar" aria-label="Foto terarsip 0" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><i style="width:0%"></i></div>
-<div class="bar-label">0 foto terarsip · 0% · berikutnya nomor 01</div>
+<span class="slot-berikutnya">Nomor berikutnya: 01</span>
 <div class="rinci">Belum ada foto periode 1–7 Januari 2027 yang terarsip</div>
 </div>
 <div class="metrik">
-<p class="nama">Checkpoint WhatsApp terakhir</p>
-<div class="nilai">17.00</div>
-<div class="rinci">1 Jan 2027 · belum ada foto baru periode berjalan</div>
+<p class="nama">Input laporan harian</p>
+<div class="nilai">5 <small>dari 10 layanan</small></div>
+<div class="rinci">Sudah input pada 1 Jan 2027 pukul 23.00 WIB</div>
 </div>
 <div class="metrik">
 <p class="nama">Periode sebelumnya</p>
 <div class="nilai">94 <small>foto</small></div>
-<div class="rinci">25–31 Des 2026 · Dokumen 010127 · final Jumat, 1 Januari 2027 · 94 foto terpasang</div>
+<div class="rinci">25–31 Des 2026, dokumen 010127<br>Final Jumat, 1 Januari 2027, 94 foto terpasang</div>
 </div>
 </section>
-<p class="keterangan">Cap waktu halaman ini: data diperbarui 1 Januari 2027 pukul 23.00 WIB; checkpoint WhatsApp terakhir 1 Januari 2027 pukul 17.00 WIB; matriks monitoring dari rekap 1 Januari 2027 pukul 23.00 WIB.</p>
+<p class="keterangan">Data diperbarui 1 Januari 2027 pukul 23.00 WIB. Matriks monitoring dari rekap 1 Januari 2027 pukul 23.00 WIB.</p>
 
 <div class="duo">
 <section class="panel">
 <div class="judul-baris">
 <h2>Matriks satpel belum kirim foto</h2>
-<span class="sumber">Monitoring Laporan Harian 1 Jan 2027 pukul 23.00 WIB · 5 dari 10 input</span>
+<span class="sumber">Monitoring Laporan Harian 1 Jan 2027 pukul 23.00 WIB (5 dari 10 input)</span>
 </div>
 <div class="tabel-bungkus">
-<table>
-<thead><tr><th>Lokasi</th><th>KH</th><th>KI</th><th>KT</th></tr></thead>
+<table class="matriks">
+<caption class="sr-only">Status kirim foto tiap satuan pelayanan untuk Karantina Hewan, Karantina Ikan, dan Karantina Tumbuhan</caption>
+<thead><tr><th scope="col">Lokasi</th><th scope="col">KH<small>Karantina Hewan</small></th><th scope="col">KI<small>Karantina Ikan</small></th><th scope="col">KT<small>Karantina Tumbuhan</small></th></tr></thead>
 <tbody>
-<tr><td class="lokasi">SMB II</td><td><span class="pill no">✕ foto belum terverifikasi</span></td><td><span class="pill no">✕ foto belum terverifikasi</span></td><td><span class="pill nihil">nihil</span></td></tr>
-<tr><td class="lokasi">Boom Baru</td><td><span class="pill no">✕ belum input</span></td><td><span class="pill nihil">nihil</span></td><td><span class="pill no">✕ foto belum terverifikasi</span></td></tr>
-<tr><td class="lokasi">TAA</td><td><span class="pill no">✕ belum input</span></td><td><span class="pill no">✕ belum input</span></td><td><span class="pill no">✕ belum input</span></td></tr>
-<tr><td class="lokasi">Silampari</td><td class="kosong">—</td><td class="kosong">—</td><td><span class="pill no">✕ belum input</span></td></tr>
+<tr><th class="lokasi" scope="row">SMB II<small>Bandara</small></th><td data-layanan="KH"><span class="pill no">✕ foto belum terverifikasi</span></td><td data-layanan="KI"><span class="pill no">✕ foto belum terverifikasi</span></td><td data-layanan="KT"><span class="pill nihil">nihil</span></td></tr>
+<tr><th class="lokasi" scope="row">Boom Baru<small>Pelabuhan</small></th><td data-layanan="KH"><span class="pill no">✕ belum input</span></td><td data-layanan="KI"><span class="pill nihil">nihil</span></td><td data-layanan="KT"><span class="pill no">✕ foto belum terverifikasi</span></td></tr>
+<tr><th class="lokasi" scope="row">TAA<small>Tanjung Api-Api</small></th><td data-layanan="KH"><span class="pill no">✕ belum input</span></td><td data-layanan="KI"><span class="pill no">✕ belum input</span></td><td data-layanan="KT"><span class="pill no">✕ belum input</span></td></tr>
+<tr><th class="lokasi" scope="row">Silampari<small>Bandara</small></th><td class="kosong" data-layanan="KH">—</td><td class="kosong" data-layanan="KI">—</td><td data-layanan="KT"><span class="pill no">✕ belum input</span></td></tr>
 </tbody>
 </table>
 </div>
@@ -161,10 +204,10 @@ footer strong{color:var(--hijau)}
 <section class="panel">
 <div class="judul-baris"><h2>Monitoring 1 Januari 2027</h2></div>
 <ul class="cek">
-<li><span class="tanda info">i</span><span><strong>5 dari 10 layanan</strong> sudah input laporan harian pukul 23.00 WIB.</span></li>
-<li><span class="tanda no">✕</span><span>Ber-isi, foto belum terverifikasi: <strong>SMB II KH</strong> (input 14.01 WIB), <strong>SMB II KI</strong> (input 14.30 WIB), <strong>Boom Baru KT</strong> (input 10.52 WIB).</span></li>
-<li><span class="tanda ok">✓</span><span>Nihil: <strong>SMB II KT</strong> (input 14.22 WIB), <strong>Boom Baru KI</strong> (input 10.41 WIB). Belum input: <strong>Boom Baru KH, TAA KH/KI/KT, Silampari KT</strong>.</span></li>
-<li><span class="tanda info">i</span><span>Belum ada foto periode berjalan yang terarsip; berikutnya nomor 01.</span></li>
+<li><span class="tanda info" aria-hidden="true">i</span><span><strong>5 dari 10 layanan</strong> sudah input laporan harian pukul 23.00 WIB.</span></li>
+<li><span class="tanda no" aria-hidden="true">✕</span><span>Ber-isi, foto belum terverifikasi: <strong>SMB II KH</strong> (input 14.01 WIB), <strong>SMB II KI</strong> (input 14.30 WIB), <strong>Boom Baru KT</strong> (input 10.52 WIB).</span></li>
+<li><span class="tanda ok" aria-hidden="true">✓</span><span>Nihil: <strong>SMB II KT</strong> (input 14.22 WIB), <strong>Boom Baru KI</strong> (input 10.41 WIB). Belum input: <strong>Boom Baru KH, TAA KH/KI/KT, Silampari KT</strong>.</span></li>
+<li><span class="tanda info" aria-hidden="true">i</span><span>Belum ada foto periode berjalan yang terarsip; berikutnya nomor 01.</span></li>
 </ul>
 </section>
 </div>
@@ -172,11 +215,12 @@ footer strong{color:var(--hijau)}
 <section class="panel">
 <div class="judul-baris">
 <h2>Foto periode 1–7 Januari 2027</h2>
-<span class="sumber">0 foto tercatat · 0 terarsip</span>
+<span class="sumber">0 foto tercatat, 0 terarsip</span>
 </div>
 <div class="tabel-bungkus">
 <table class="foto">
-<thead><tr><th>No</th><th>Pengirim / komoditas</th><th>Layanan</th></tr></thead>
+<caption class="sr-only">Daftar foto dokumentasi periode berjalan menurut tanggal</caption>
+<thead><tr><th scope="col">No</th><th scope="col">Pengirim / komoditas</th><th scope="col">Layanan</th></tr></thead>
 <tbody>
 <tr class="tanggal"><td colspan="3">1 Januari 2027</td></tr>
 <tr><td class="no-foto">—</td><td>Belum ada foto terarsip pada periode berjalan.</td><td class="layanan">—</td></tr>
@@ -188,8 +232,8 @@ footer strong{color:var(--hijau)}
 </main>
 
 <footer class="wrap">
-<span><strong>Dashboard Laporan Operasional Mingguan</strong> · Karantina Sumatera Selatan</span>
-<span>Periode Jumat–Kamis · KITO PACAK!</span>
+<span><strong>Dashboard Laporan Operasional Mingguan</strong>, Karantina Sumatera Selatan</span>
+<span>Periode Jumat–Kamis, KITO PACAK!</span>
 </footer>
 </body>
 </html>
